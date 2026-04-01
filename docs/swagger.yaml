@@ -1,0 +1,247 @@
+basePath: /
+definitions:
+  models.BlandSettings:
+    properties:
+      enabled:
+        type: boolean
+      integrated_at:
+        type: string
+      language:
+        type: string
+      model:
+        type: string
+      pathway_id:
+        type: string
+      voice:
+        type: string
+      webhook_url:
+        type: string
+    type: object
+  models.DynamicDataConfig:
+    properties:
+      body:
+        additionalProperties: true
+        type: object
+      cache:
+        type: boolean
+      method:
+        type: string
+      url:
+        type: string
+    type: object
+  models.ErrorResponse:
+    properties:
+      error:
+        example: invalid request body
+        type: string
+    type: object
+  models.HealthResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+  models.IntegrateNumberRequest:
+    properties:
+      dynamic_data:
+        items:
+          $ref: '#/definitions/models.DynamicDataConfig'
+        type: array
+      interruption_threshold:
+        example: 200
+        type: integer
+      label:
+        example: customer@example.com
+        type: string
+      model:
+        example: enhanced
+        type: string
+      pathway_id:
+        example: uuid-pathway-id
+        type: string
+      request_data:
+        additionalProperties: true
+        type: object
+      timezone:
+        example: Australia/Sydney
+        type: string
+      voice:
+        example: nat
+        type: string
+      wait_for_greeting:
+        type: boolean
+      webhook:
+        example: https://your-server.com/webhook
+        type: string
+    type: object
+  models.IntegrateNumberResponse:
+    properties:
+      message:
+        type: string
+      phone_number:
+        example: "+61412345678"
+        type: string
+      success:
+        type: boolean
+    type: object
+  models.PhoneNumberInfo:
+    properties:
+      is_integrated:
+        type: boolean
+      model:
+        example: enhanced
+        type: string
+      pathway_id:
+        example: uuid-pathway-id
+        type: string
+      phone_number:
+        example: "+61412345678"
+        type: string
+      voice:
+        example: nat
+        type: string
+      webhook:
+        example: https://your-server.com/webhook
+        type: string
+    type: object
+  models.PurchaseNumberRequest:
+    properties:
+      area_code:
+        example: "02"
+        type: string
+      country_code:
+        example: AU
+        type: string
+      pathway_id:
+        example: uuid-pathway-id
+        type: string
+      phone_type:
+        example: Mobile
+        type: string
+    type: object
+  models.PurchaseNumberResponse:
+    properties:
+      config:
+        $ref: '#/definitions/models.BlandSettings'
+      phone_number:
+        example: "+61412345678"
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API for purchasing and managing phone numbers with Bland AI integration
+  title: Bland AI Integration API
+  version: "1.0"
+paths:
+  /api/v1/numbers/{phone_number}:
+    get:
+      description: Retrieve the current configuration for a phone number
+      parameters:
+      - description: Phone number in E.164 format (URL encoded)
+        in: path
+        name: phone_number
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PhoneNumberInfo'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Get phone number configuration
+      tags:
+      - numbers
+  /api/v1/numbers/{phone_number}/integrate:
+    post:
+      consumes:
+      - application/json
+      description: Configure an existing phone number with Bland AI
+      parameters:
+      - description: Phone number in E.164 format (URL encoded)
+        in: path
+        name: phone_number
+        required: true
+        type: string
+      - description: Integration configuration
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.IntegrateNumberRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.IntegrateNumberResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Integrate an existing phone number
+      tags:
+      - numbers
+  /api/v1/numbers/purchase:
+    post:
+      consumes:
+      - application/json
+      description: Search, purchase, and register a phone number with Bland AI
+      parameters:
+      - description: Purchase request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.PurchaseNumberRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PurchaseNumberResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Purchase and register a phone number
+      tags:
+      - numbers
+  /health:
+    get:
+      description: Check if the server is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.HealthResponse'
+      summary: Health check
+      tags:
+      - health
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

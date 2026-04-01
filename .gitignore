@@ -1,0 +1,56 @@
+# Binaries
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Build
+*.o
+*.a
+*.out
+
+# Test
+*.test
+*.prof
+coverage.txt
+coverage.html
+
+# Go
+go.work
+go.work.sum
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# Dependency directories
+vendor/
+
+# Build artifacts
+dist/
+
+# Claude specific files
+.claude
+CLAUDE.MD
